@@ -128,23 +128,40 @@ function init(schema) {
   Jodit.defaultOptions.askBeforePasteHTML = false;
   Jodit.defaultOptions.defaultActionOnPaste = Jodit.constants.INSERT_ONLY_TEXT;
 
+
+  // Header template configuration
+  const sectionItems =   schema.properties.sections.items;
+  const grainItems = sectionItems.properties.grains.items;
+  const componentsItems = grainItems.properties.components.items;
+
   schema.format = 'categories';
-  schema.properties.sections.items.headerTemplate = '#{{i0}} {{ self.type }}';
-  schema.properties.sections.items.properties.grains.items.headerTemplate =
-    '#{{i0}} {{ self.title }}';
+  sectionItems.headerTemplate = 'section #{{i0}} - {{ self.type }}';
+  grainItems.headerTemplate = 'grain #{{i0}} - {{ self.type }}';
+
+  // Add header templates for component items (element and stepper)
+  componentsItems.headerTemplate =
+    'component #{{i0}} - {{ self.type }} {{self.element.type}}';
+
+  // Hide single-value type fields in components (redundant with the oneOf selection)
+  componentsItems.oneOf[0].properties.type.options = { hidden: true };
+  componentsItems.oneOf[1].properties.type.options = { hidden: true };
+
+  // Header templates for steps and their elements
+  const stepItems = componentsItems.oneOf[1].properties.steps.items;
+  stepItems.headerTemplate = 'step #{{i0}}';
+  stepItems.properties.elements.items.headerTemplate =
+    'element #{{i0}} - {{ self.type }}';
 
   // Force text element in top of list
-  schema.properties.sections.items.properties.grains.items.properties.components.items.oneOf[0].properties.element.oneOf.sort(
-    sortTextElementFirst,
-  );
-  schema.properties.sections.items.properties.grains.items.properties.components.items.oneOf[1].properties.steps.items.properties.elements.items.oneOf.sort(
+  componentsItems.oneOf[0].properties.element.oneOf.sort(sortTextElementFirst);
+  stepItems.properties.elements.items.oneOf.sort(
     sortTextElementFirst,
   );
 
-  schema.properties.sections.items.properties.grains.items.options = {
+  grainItems.options = {
     collapsed: true,
   };
-  schema.properties.sections.items.options = {
+  sectionItems.options = {
     collapsed: true,
   };
 
@@ -153,6 +170,7 @@ function init(schema) {
 
   schema.properties.visibility.default = 'public';
   schema.properties.visibility.readonly = true;
+
 
   const editor = new JSONEditor(element, {
     schema,
@@ -164,7 +182,7 @@ function init(schema) {
     disable_array_reorder: false,
     enable_array_copy: true,
     form_name_root: 'Module',
-    show_errors: 'always',
+    show_errors: 'always'
   });
 
   const previewButton = document.querySelector('#preview-button');
