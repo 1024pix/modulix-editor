@@ -136,7 +136,7 @@ function init(schema) {
 
   schema.format = 'categories';
   sectionItems.headerTemplate = 'section #{{i0}} - {{ self.type }}';
-  grainItems.headerTemplate = 'grain #{{i0}} - {{ self.type }}';
+  grainItems.headerTemplate = 'grain #{{i0}} - {{ self.title }}';
 
   // Add header templates for component items (element and stepper)
   componentsItems.headerTemplate =
