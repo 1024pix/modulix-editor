@@ -33,16 +33,17 @@ if (import.meta.env.DEV) {
 let schema;
 while (!schema && schemaUrls.length > 0) {
   const useCacheIfEtagMatches = { cache: 'no-cache' };
-  schema = await fetch(schemaUrls.shift(), useCacheIfEtagMatches)
-    .then((res) => {
-      if (!res.ok) {
-        throw new Error(`invalid status code ${res.status}`);
-      }
-      return res.json();
-    })
-    .catch((err) => {
-      console.error('Error fetching JSON Schema from Pix API:', err.message);
-    });
+  try {
+    schema = await fetch(schemaUrls.shift(), useCacheIfEtagMatches)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`invalid status code ${res.status}`);
+        }
+        return res.json();
+      })
+  } catch (err) {
+    console.error('Error fetching JSON Schema from Pix API:', err.message);
+  }
 }
 
 if (schema) {
