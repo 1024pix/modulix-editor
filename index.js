@@ -357,12 +357,12 @@ async function loadModuleSchema() {
   const moduleSchemaPath = '/api/module-schema/module-json-schema.json';
 
   const pixEditorIntegrationBaseUrl = `https://editor.integration.pix.fr`;
-  const pixEditorProductionBaseUrl = `https://editor.pix.fr/api`;
+  const pixEditorProductionBaseUrl = `https://editor.pix.fr`;
   const pixEditorLocalhostBaseUrl = `http://localhost:${import.meta.env.VITE_API_PORT}`;
 
   const schemaUrls = [
-    `${pixEditorIntegrationBaseUrl}${moduleSchemaPath}`,
     `${pixEditorProductionBaseUrl}${moduleSchemaPath}`,
+    `${pixEditorIntegrationBaseUrl}${moduleSchemaPath}`,
   ];
 
   if (import.meta.env.DEV) {
