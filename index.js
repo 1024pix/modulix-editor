@@ -14,14 +14,19 @@ self.MonacoEnvironment = {
 };
 
 const moduleSchemaPath = '/api/module-schema/module-json-schema.json';
+
+const pixEditorIntegrationBaseUrl = `https://editor.integration.pix.fr`;
+const pixEditorProductionBaseUrl = `https://editor.pix.fr/api`;
+const pixEditorLocalhostBaseUrl = `http://localhost:${import.meta.env.VITE_API_PORT}`;
+
 const schemaUrls = [
-  `https://editor.integration.pix.fr${moduleSchemaPath}`,
-  `https://editor.pix.fr/api${moduleSchemaPath}`,
+  `${pixEditorIntegrationBaseUrl}${moduleSchemaPath}`,
+  `${pixEditorProductionBaseUrl}${moduleSchemaPath}`,
 ];
 
 if (import.meta.env.DEV) {
   schemaUrls.unshift(
-    `http://localhost:${import.meta.env.VITE_API_PORT}${moduleSchemaPath}`,
+    `${pixEditorLocalhostBaseUrl}${moduleSchemaPath}`,
   );
 }
 
