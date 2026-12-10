@@ -13,14 +13,15 @@ self.MonacoEnvironment = {
   },
 };
 
+const moduleSchemaPath = '/api/module-schema/module-json-schema.json';
 const schemaUrls = [
-  'https://editor.integration.pix.fr/api/module-schema/module-json-schema.json',
-  'https://editor.pix.fr/api/module-schema/module-json-schema.json',
+  `https://editor.integration.pix.fr${moduleSchemaPath}`,
+  `https://editor.pix.fr/api${moduleSchemaPath}`,
 ];
 
 if (import.meta.env.DEV) {
   schemaUrls.unshift(
-    `http://localhost:${import.meta.env.VITE_API_PORT}/api/module-schema/module-json-schema.json`,
+    `http://localhost:${import.meta.env.VITE_API_PORT}${moduleSchemaPath}`,
   );
 }
 
