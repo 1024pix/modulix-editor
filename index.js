@@ -32,10 +32,8 @@ if (import.meta.env.DEV) {
 
 let schema;
 while (!schema && schemaUrls.length > 0) {
-  schema = await fetch(
-    schemaUrls.shift(),
-    { cache: 'no-cache' }, // misleading name, this will use the cache, but verify the ETag first (https://developer.mozilla.org/en-US/docs/Web/API/Request/cache)
-  )
+  const useCacheIfEtagMatches = { cache: 'no-cache' };
+  schema = await fetch(schemaUrls.shift(), useCacheIfEtagMatches)
     .then((res) => {
       if (!res.ok) {
         throw new Error(`invalid status code ${res.status}`);
