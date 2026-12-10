@@ -34,13 +34,11 @@ let schema;
 while (!schema && schemaUrls.length > 0) {
   const useCacheIfEtagMatches = { cache: 'no-cache' };
   try {
-    schema = await fetch(schemaUrls.shift(), useCacheIfEtagMatches)
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`invalid status code ${res.status}`);
-        }
-        return res.json();
-      })
+    const response = await fetch(schemaUrls.shift(), useCacheIfEtagMatches);
+    if (!response.ok) {
+      throw new Error(`invalid status code ${response.status}`);
+    }
+    schema = await response.json();
   } catch (err) {
     console.error('Error fetching JSON Schema from Pix API:', err.message);
   }
