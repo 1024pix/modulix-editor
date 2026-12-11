@@ -13,34 +13,7 @@ self.MonacoEnvironment = {
   },
 };
 
-const schemaUrls = [
-  'https://editor.integration.pix.fr/api/module-schema/module-json-schema.json',
-  'https://editor.pix.fr/api/module-schema/module-json-schema.json',
-];
-
-if (import.meta.env.DEV) {
-  schemaUrls.unshift(
-    `http://localhost:${import.meta.env.VITE_API_PORT}/api/module-schema/module-json-schema.json`,
-  );
-}
-
-let schema;
-while (!schema && schemaUrls.length > 0) {
-  schema = await fetch(
-    schemaUrls.shift(),
-    { cache: 'no-cache' }, // misleading name, this will use the cache, but verify the ETag first (https://developer.mozilla.org/en-US/docs/Web/API/Request/cache)
-  )
-    .then((res) => {
-      if (!res.ok) {
-        throw new Error(`invalid status code ${res.status}`);
-      }
-      return res.json();
-    })
-    .catch((err) => {
-      console.error('Error fetching JSON Schema from Pix API:', err.message);
-    });
-}
-
+const schema = await loadModuleSchema();
 if (schema) {
   init(schema);
 } else {
@@ -378,4 +351,36 @@ function sortTextElementFirst(elementA, elementB) {
     return 1;
   }
   return 0; // keep the original order for other elements
+}
+
+async function loadModuleSchema() {
+  const moduleSchemaPath = '/api/module-schema/module-json-schema.json';
+
+  const pixEditorIntegrationBaseUrl = `https://editor.integration.pix.fr`;
+  const pixEditorProductionBaseUrl = `https://editor.pix.fr`;
+  const pixEditorLocalhostBaseUrl = `http://localhost:${import.meta.env.VITE_API_PORT}`;
+
+  const schemaUrls = [
+    `${pixEditorProductionBaseUrl}${moduleSchemaPath}`,
+    `${pixEditorIntegrationBaseUrl}${moduleSchemaPath}`,
+  ];
+
+  if (import.meta.env.DEV) {
+    schemaUrls.unshift(`${pixEditorLocalhostBaseUrl}${moduleSchemaPath}`);
+  }
+
+  let schema;
+  while (!schema && schemaUrls.length > 0) {
+    const useCacheIfEtagMatches = { cache: 'no-cache' };
+    try {
+      const response = await fetch(schemaUrls.shift(), useCacheIfEtagMatches);
+      if (!response.ok) {
+        throw new Error(`invalid status code ${response.status}`);
+      }
+      schema = await response.json();
+    } catch (err) {
+      console.error('Error fetching JSON Schema from Pix API:', err.message);
+    }
+  }
+  return schema;
 }
