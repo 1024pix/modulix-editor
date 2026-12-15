@@ -1,10 +1,12 @@
 import LocalBackup from './LocalBackup.js';
 import { applyJsonEditorCopyUuidPatch } from './json-editor-copy-uuid-patch.js';
+import { applyJsonEditorOptgroupPatch } from './json-editor-optgroup-patch.js';
 import * as monaco from 'monaco-editor';
 import editorWorker from 'monaco-editor/editor/editor.worker?worker';
 import jsonWorker from 'monaco-editor/language/json/json.worker?worker';
 
 applyJsonEditorCopyUuidPatch();
+applyJsonEditorOptgroupPatch();
 
 self.MonacoEnvironment = {
   getWorker(_, label) {
