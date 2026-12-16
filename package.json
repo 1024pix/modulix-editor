@@ -2,6 +2,7 @@
   "name": "modulix-editor",
   "packageManager": "npm",
   "version": "1.0.0",
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "npm run generate-cheatsheet && vite build",
