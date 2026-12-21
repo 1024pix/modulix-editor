@@ -1,4 +1,5 @@
 import LocalBackup from './LocalBackup.js';
+import UserPreferences from './UserPreferences.js';
 import { applyJsonEditorCopyUuidPatch } from './json-editor-copy-uuid-patch.js';
 import * as monaco from 'monaco-editor';
 import editorWorker from 'monaco-editor/editor/editor.worker?worker';
@@ -144,8 +145,21 @@ function init(schema) {
   schema.properties.visibility.default = 'public';
   schema.properties.visibility.readonly = true;
 
-  // Hide UUID ids in the form (values stay in the module)
-  element.classList.add('hide-uuid-ids');
+  // User preference: hide UUID ids in the form (values stay in the module)
+  const preferences = UserPreferences.load();
+  const hideUuidIdsButton = document.querySelector('#hide-uuid-ids-button');
+  applyHideUuidIdsPreference(preferences.hideUuidIds);
+  hideUuidIdsButton.addEventListener('click', () => {
+    preferences.hideUuidIds = !preferences.hideUuidIds;
+    UserPreferences.save(preferences);
+    applyHideUuidIdsPreference(preferences.hideUuidIds);
+  });
+
+  function applyHideUuidIdsPreference(hideUuidIds) {
+    element.classList.toggle('hide-uuid-ids', hideUuidIds);
+    hideUuidIdsButton.classList.toggle('active', hideUuidIds);
+    hideUuidIdsButton.setAttribute('aria-pressed', String(hideUuidIds));
+  }
 
 
   const editor = new JSONEditor(element, {

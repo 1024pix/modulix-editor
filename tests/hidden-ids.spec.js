@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { gotoEditor } from './support/test.js';
 
 const LOCALSTORAGE_KEY = 'modulix-schema';
+const PREFERENCES_LOCALSTORAGE_KEY = 'modulix-preferences';
 const regExpForUUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -110,6 +111,17 @@ async function expectSomeContainerDisplayed(page, schemaPath) {
   ).toBe(true);
 }
 
+function getHideIdsButton(page) {
+  return page.getByRole('button', { name: 'Masquer les ids' });
+}
+
+async function getSavedPreferences(page) {
+  return page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key)),
+    PREFERENCES_LOCALSTORAGE_KEY,
+  );
+}
+
 const UUID_ID_SCHEMA_PATHS = [
   'Module.id',
   'Module.sections.0.id',
@@ -122,7 +134,7 @@ async function getModuleFromJsonPane(page) {
   return JSON.parse(await page.evaluate(() => window.monacoEditor.getValue()));
 }
 
-test.describe('Ids UUID cachés dans le formulaire', () => {
+test.describe('Ids UUID cachés dans le formulaire (comportement par défaut)', () => {
   test('l’id du module est caché mais présent dans le JSON', async ({
     page,
   }) => {
@@ -188,5 +200,103 @@ test.describe('Ids UUID cachés dans le formulaire', () => {
       page,
       'Module.sections.0.grains.0.components.1.element.proposals.0.id',
     );
+  });
+});
+
+test.describe('Préférence utilisateur « Masquer les ids »', () => {
+  test('est activée par défaut', async ({ page }) => {
+    await gotoEditor(page);
+
+    await expect(getHideIdsButton(page)).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  test('la désactiver affiche les ids sans modifier le module', async ({
+    page,
+  }) => {
+    await gotoEditorWithSavedModule(page);
+
+    await getHideIdsButton(page).click();
+
+    await expect(getHideIdsButton(page)).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await expect(page.locator('[name="Module[id]"]')).toBeVisible();
+    await expect(page.locator('[name="Module[id]"]')).toHaveValue(MODULE_ID);
+    for (const schemaPath of UUID_ID_SCHEMA_PATHS) {
+      await expectSomeContainerDisplayed(page, schemaPath);
+    }
+    const module = await getModuleFromJsonPane(page);
+    expect(module.sections[0].grains[0].components[1].element.id).toBe(
+      QCU_ELEMENT_ID,
+    );
+  });
+
+  test('la réactiver masque de nouveau les ids', async ({ page }) => {
+    await gotoEditorWithSavedModule(page);
+
+    await getHideIdsButton(page).click();
+    await getHideIdsButton(page).click();
+
+    await expect(getHideIdsButton(page)).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    for (const schemaPath of UUID_ID_SCHEMA_PATHS) {
+      await expectAllContainersHidden(page, schemaPath);
+    }
+  });
+
+  test('est enregistrée dans le localStorage', async ({ page }) => {
+    await gotoEditor(page);
+
+    await getHideIdsButton(page).click();
+    expect(await getSavedPreferences(page)).toEqual({ hideUuidIds: false });
+
+    await getHideIdsButton(page).click();
+    expect(await getSavedPreferences(page)).toEqual({ hideUuidIds: true });
+  });
+
+  test('est restaurée depuis le localStorage au chargement', async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      ({ key, value }) => {
+        localStorage.setItem(key, value);
+      },
+      {
+        key: PREFERENCES_LOCALSTORAGE_KEY,
+        value: JSON.stringify({ hideUuidIds: false }),
+      },
+    );
+
+    await gotoEditor(page);
+
+    await expect(getHideIdsButton(page)).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await expect(page.locator('[name="Module[id]"]')).toBeVisible();
+  });
+
+  test('est conservée quand on supprime le module', async ({ page }) => {
+    await gotoEditor(page);
+    await getHideIdsButton(page).click();
+
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.click('#reset-button');
+    await page.waitForSelector('[name="Module[shortId]"]', {
+      timeout: 30_000,
+    });
+
+    expect(await getSavedPreferences(page)).toEqual({ hideUuidIds: false });
+    await expect(getHideIdsButton(page)).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await expect(page.locator('[name="Module[id]"]')).toBeVisible();
   });
 });
