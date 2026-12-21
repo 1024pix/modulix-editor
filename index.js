@@ -144,6 +144,9 @@ function init(schema) {
   schema.properties.visibility.default = 'public';
   schema.properties.visibility.readonly = true;
 
+  // Hide UUID ids in the form (values stay in the module)
+  element.classList.add('hide-uuid-ids');
+
 
   const editor = new JSONEditor(element, {
     schema,

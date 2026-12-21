@@ -199,6 +199,14 @@ h1.modulix-editor__title {
   transition: all ease-in 0.15s;
 }
 
+/* ── Hide UUID ids in the form (values stay in the module) ── */
+.hide-uuid-ids
+  [data-schematype='string']:has(
+    > .form-group > input[data-schemaformat='uuid']
+  ) {
+  display: none;
+}
+
 /* ── Tooltips ── */
 .tooltip .tooltip-inner {
   background-color: var(--text);

@@ -30,6 +30,7 @@ This is a **vanilla JS single-page app** with no framework. Vite is used only fo
 2. **Schema manipulation**: Before passing the schema to `JSONEditor`, `index.js` mutates it to configure display (header templates, collapsed state, sort order, read-only fields, defaults).
 
 3. **JSONEditor** (from `@json-editor/json-editor` CDN): Renders the full editing form driven by the fetched JSON Schema. Uses Bootstrap 5 theme and FontAwesome 5 icons. Rich text fields use **Jodit** as the embedded WYSIWYG editor.
+   UUID ids (`format: uuid`) are hidden in the form by the `hide-uuid-ids` class on `#editor_holder` (CSS only, in `styles.css`): their values stay in the module JSON.
 
 4. **LocalBackup** (`LocalBackup.js`): Persists editor state to `localStorage` under key `modulix-schema`. Auto-saves on every `change` event, restores on `ready`. Reset button clears this storage and reloads.
 
